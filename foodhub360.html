@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodHub 360 — Ecossistema Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0b0e;
+    --bg2: #111318;
+    --bg3: #181c22;
+    --bg4: #1e232d;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --neon: #00ff87;
+    --neon2: #00e676;
+    --neon-dim: rgba(0,255,135,0.12);
+    --neon-glow: rgba(0,255,135,0.25);
+    --accent: #00c9ff;
+    --accent2: #0099cc;
+    --warn: #ffab40;
+    --danger: #ff5252;
+    --purple: #b388ff;
+    --text: #e8eaf0;
+    --text2: #8892a4;
+    --text3: #556070;
+    --sidebar-w: 240px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* === LOGIN === */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .login-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(0,255,135,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 80% 30%, rgba(0,201,255,0.04) 0%, transparent 60%);
+  }
+
+  .login-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .login-card {
+    position: relative;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 48px 44px;
+    width: 420px;
+    text-align: center;
+  }
+
+  .login-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .login-logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--neon), var(--accent));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .login-logo-text {
+    font-family: var(--font-head);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .login-logo-text span { color: var(--neon); }
+
+  .login-subtitle {
+    color: var(--text3);
+    font-size: 13px;
+    margin-bottom: 36px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.3px;
+  }
+
+  .login-form { display: flex; flex-direction: column; gap: 14px; }
+
+  .login-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    text-align: left;
+    width: 100%;
+  }
+
+  .login-input:focus { border-color: var(--neon); }
+  .login-input::placeholder { color: var(--text3); }
+
+  .login-btn {
+    background: linear-gradient(135deg, var(--neon), #00c9a0);
+    border: none;
+    border-radius: var(--radius);
+    padding: 13px;
+    color: #000;
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.3px;
+    margin-top: 6px;
+  }
+
+  .login-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .login-btn:active { transform: translateY(0); }
+
+  .login-hint {
+    margin-top: 20px;
+    color: var(--text3);
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+
+  .login-hint span { color: var(--neon); }
+
+  /* === APP LAYOUT === */
+  #app {
+    display: none;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .sidebar-logo {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sidebar-logo-icon {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--neon), var(--accent));
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo-text {
+    font-family: var(--font-head);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+
+  .sidebar-logo-text span { color: var(--neon); }
+
+  .sidebar-section {
+    padding: 18px 12px 6px;
+    color: var(--text3);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-nav { flex: 1; padding: 0 12px 16px; overflow-y: auto; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--neon-dim);
+    color: var(--neon);
+    border-color: rgba(0,255,135,0.2);
+  }
+
+  .nav-icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    padding: 1px 7px;
+    border-radius: 20px;
+    line-height: 1.8;
+  }
+
+  .sidebar-bottom {
+    padding: 14px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, #6c63ff, #48cae4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; overflow: hidden; }
+  .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: var(--text3); font-family: var(--font-mono); }
+
+  /* MAIN CONTENT */
+  .main-content {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    height: 60px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 700;
+    flex: 1;
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--neon-dim);
+    border: 1px solid rgba(0,255,135,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    color: var(--neon);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--neon);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .topbar-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 14px;
+    color: var(--text2);
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .topbar-btn:hover { border-color: var(--neon); color: var(--neon); background: var(--neon-dim); }
+
+  /* PAGE CONTENT */
+  .page-content {
+    padding: 26px 28px;
+    flex: 1;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* === CARDS === */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .metric-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .metric-card:hover { border-color: var(--border2); }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--card-accent, var(--neon-dim));
+    transform: translate(30px, -30px);
+    filter: blur(20px);
+  }
+
+  .metric-label {
+    font-size: 11.5px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .metric-delta {
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .delta-up { color: var(--neon); }
+  .delta-down { color: var(--danger); }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+  }
+
+  .chart-title {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.2px;
+  }
+
+  .chart-sub {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+    margin-bottom: 18px;
+  }
+
+  /* AI INSIGHTS */
+  .insights-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .insight-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .insight-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .tag-ai { background: rgba(179,136,255,0.15); color: var(--purple); border: 1px solid rgba(179,136,255,0.25); }
+  .tag-warn { background: rgba(255,171,64,0.15); color: var(--warn); border: 1px solid rgba(255,171,64,0.25); }
+  .tag-ok { background: var(--neon-dim); color: var(--neon); border: 1px solid rgba(0,255,135,0.2); }
+
+  .insight-text {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.55;
+  }
+
+  .insight-text strong { color: var(--text); font-weight: 600; }
+
+  /* BOTTOM PANELS */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* === TABLES === */
+  .table-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .table-header {
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-title {
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    flex: 1;
+    letter-spacing: -0.2px;
+  }
+
+  .btn-primary {
+    background: var(--neon);
+    color: #000;
+    border: none;
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-sec {
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 14px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-sec:hover { border-color: var(--border2); color: var(--text); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    padding: 11px 22px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 13px 22px;
+    font-size: 13.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text2);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  td.td-main { color: var(--text); font-weight: 500; }
+  td.td-mono { font-family: var(--font-mono); font-size: 12.5px; }
+
+  /* STATUS BADGES */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .badge-recebido { background: rgba(0,201,255,0.12); color: var(--accent); border: 1px solid rgba(0,201,255,0.2); }
+  .badge-preparando { background: rgba(255,171,64,0.12); color: var(--warn); border: 1px solid rgba(255,171,64,0.2); }
+  .badge-saiu { background: rgba(179,136,255,0.12); color: var(--purple); border: 1px solid rgba(179,136,255,0.2); }
+  .badge-entregue { background: var(--neon-dim); color: var(--neon); border: 1px solid rgba(0,255,135,0.2); }
+  .badge-baixo { background: rgba(255,82,82,0.12); color: var(--danger); border: 1px solid rgba(255,82,82,0.2); }
+  .badge-ok { background: var(--neon-dim); color: var(--neon); border: 1px solid rgba(0,255,135,0.15); }
+  .badge-medio { background: rgba(255,171,64,0.12); color: var(--warn); border: 1px solid rgba(255,171,64,0.2); }
+
+  /* KANBAN */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .kanban-col {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .kanban-col-header {
+    padding: 14px 16px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.2px;
+  }
+
+  .kanban-col-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  .kanban-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: grab;
+    transition: border-color 0.15s;
+  }
+
+  .kanban-card:hover { border-color: var(--border2); }
+
+  .kanban-card-id {
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    margin-bottom: 5px;
+  }
+
+  .kanban-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .kanban-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+  }
+
+  /* ESTOQUE */
+  .estoque-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .estoque-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    transition: border-color 0.15s;
+  }
+
+  .estoque-card:hover { border-color: var(--border2); }
+  .estoque-card.danger { border-color: rgba(255,82,82,0.3); }
+
+  .estoque-product { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .estoque-cat { font-size: 11.5px; color: var(--text3); font-family: var(--font-mono); margin-bottom: 14px; }
+
+  .stock-bar-wrap { background: var(--bg3); border-radius: 6px; height: 6px; margin-bottom: 10px; overflow: hidden; }
+  .stock-bar { height: 100%; border-radius: 6px; transition: width 0.4s; }
+  .bar-ok { background: linear-gradient(90deg, var(--neon), #00c9a0); }
+  .bar-medio { background: linear-gradient(90deg, var(--warn), #ff8f00); }
+  .bar-baixo { background: linear-gradient(90deg, var(--danger), #ff1744); }
+
+  .estoque-qty { font-family: var(--font-head); font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .estoque-unit { font-size: 11px; color: var(--text3); font-family: var(--font-mono); margin-left: 4px; }
+
+  /* CLIENTS */
+  .client-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+
+  .client-row:hover { background: rgba(255,255,255,0.02); }
+  .client-row:last-child { border-bottom: none; }
+
+  .client-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .client-info { flex: 1; }
+  .client-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .client-meta { font-size: 11.5px; color: var(--text3); font-family: var(--font-mono); }
+  .client-stat { text-align: right; }
+  .client-value { font-family: var(--font-mono); font-size: 13px; color: var(--neon); font-weight: 600; }
+  .client-orders { font-size: 11px; color: var(--text3); font-family: var(--font-mono); }
+
+  /* SECTION TITLE */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .section-count {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    display: none;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 18px;
+    padding: 30px;
+    width: 460px;
+    max-width: 95vw;
+  }
+
+  .modal-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 22px;
+    letter-spacing: -0.3px;
+  }
+
+  .form-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .form-label { font-size: 11.5px; color: var(--text3); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.6px; }
+  .form-input, .form-select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus { border-color: var(--neon); }
+  .form-select option { background: var(--bg2); }
+
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  .btn-cancel {
+    background: var(--bg3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 18px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-cancel:hover { border-color: var(--border2); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--bg2);
+    border: 1px solid var(--neon);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    font-size: 13.5px;
+    color: var(--neon);
+    z-index: 9999;
+    display: none;
+    font-family: var(--font-mono);
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* PROGRESS / PROGRESS */
+  .progress-wrap { background: var(--bg3); border-radius: 6px; height: 5px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--neon), var(--accent)); }
+
+  /* ENTREGAS */
+  .delivery-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .delivery-id { font-size: 11px; font-family: var(--font-mono); color: var(--text3); margin-bottom: 4px; }
+  .delivery-client { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .delivery-addr { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+
+  .delivery-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text3);
+    margin-bottom: 5px;
+  }
+
+  .delivery-entregador {
+    text-align: right;
+  }
+
+  .delivery-avatar-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .delivery-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; }
+  .delivery-name { font-size: 11px; font-family: var(--font-mono); color: var(--text3); text-align: center; max-width: 70px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+  /* PAGE TRANSITION */
+  .page { animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🍔</div>
+      <div class="login-logo-text">Food<span>Hub</span> 360</div>
+    </div>
+    <p class="login-subtitle">// ecossistema digital · v2.0.0</p>
+    <div class="login-form">
+      <input type="text" class="login-input" id="login-user" placeholder="usuário (ex: admin)" value="admin">
+      <input type="password" class="login-input" id="login-pass" placeholder="senha" value="admin123">
+      <button class="login-btn" onclick="doLogin()">Entrar no Sistema →</button>
+    </div>
+    <p class="login-hint">usuário: <span>admin</span> · senha: <span>admin123</span></p>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🍔</div>
+      <div class="sidebar-logo-text">Food<span>Hub</span> 360</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">principal</div>
+      <div class="nav-item active" onclick="goPage('dashboard', this)">
+        <div class="nav-icon">📊</div> Dashboard
+      </div>
+      <div class="nav-item" onclick="goPage('pedidos', this)">
+        <div class="nav-icon">📋</div> Pedidos
+        <span class="nav-badge" id="badge-pedidos">5</span>
+      </div>
+      <div class="nav-item" onclick="goPage('producao', this)">
+        <div class="nav-icon">👨‍🍳</div> Produção
+      </div>
+      <div class="nav-item" onclick="goPage('estoque', this)">
+        <div class="nav-icon">📦</div> Estoque
+      </div>
+      <div class="sidebar-section">relacionamento</div>
+      <div class="nav-item" onclick="goPage('clientes', this)">
+        <div class="nav-icon">👥</div> Clientes
+      </div>
+      <div class="nav-item" onclick="goPage('entregas', this)">
+        <div class="nav-icon">🚴</div> Entregas
+      </div>
+      <div class="sidebar-section">gestão</div>
+      <div class="nav-item" onclick="goPage('relatorios', this)">
+        <div class="nav-icon">📈</div> Relatórios
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-avatar">GS</div>
+      <div class="user-info">
+        <div class="user-name">Gestor Silva</div>
+        <div class="user-role">Administrador</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard Gerencial</div>
+      <div class="topbar-chip"><div class="status-dot"></div> Sistema Online</div>
+      <button class="topbar-btn" onclick="showToast('🔄 Dados atualizados!')">🔄 Atualizar</button>
+      <button class="topbar-btn" onclick="goPage('relatorios', null)">📄 Exportar</button>
+    </div>
+
+    <!-- PAGE CONTENT -->
+    <div class="page-content">
+
+      <!-- ===== DASHBOARD ===== -->
+      <div class="page active" id="page-dashboard">
+
+        <!-- METRIC CARDS -->
+        <div class="cards-grid">
+          <div class="metric-card" style="--card-accent: rgba(0,255,135,0.15)">
+            <div class="metric-label">💰 Faturamento Hoje</div>
+            <div class="metric-value" style="color:var(--neon)" id="m-fat">R$ 4.280</div>
+            <div class="metric-delta delta-up">▲ +18,4% vs ontem</div>
+          </div>
+          <div class="metric-card" style="--card-accent: rgba(0,201,255,0.12)">
+            <div class="metric-label">📋 Pedidos do Dia</div>
+            <div class="metric-value" style="color:var(--accent)" id="m-ped">47</div>
+            <div class="metric-delta delta-up">▲ +6 em relação à média</div>
+          </div>
+          <div class="metric-card" style="--card-accent: rgba(179,136,255,0.12)">
+            <div class="metric-label">🏆 Produto Top</div>
+            <div class="metric-value" style="color:var(--purple); font-size:18px; margin-top:4px">X-Burguer</div>
+            <div class="metric-delta" style="color:var(--text3)">32 unidades vendidas</div>
+          </div>
+          <div class="metric-card" style="--card-accent: rgba(255,82,82,0.12)">
+            <div class="metric-label">⚠️ Estoque Baixo</div>
+            <div class="metric-value" style="color:var(--danger)">3</div>
+            <div class="metric-delta delta-down">▼ produtos abaixo do mínimo</div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-title">Vendas — Últimos 7 dias</div>
+            <div class="chart-sub">// módulo financeiro · atualização automática</div>
+            <div style="position:relative;height:220px;">
+              <canvas id="chart-vendas" role="img" aria-label="Vendas diárias dos últimos 7 dias em reais">Vendas: Seg 2800, Ter 3200, Qua 2900, Qui 3800, Sex 4100, Sáb 5200, Dom 4280</canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Mix de Produtos</div>
+            <div class="chart-sub">// por categoria</div>
+            <div style="position:relative;height:200px;">
+              <canvas id="chart-produtos" role="img" aria-label="Mix de vendas por categoria">Hambúrgueres 42%, Bebidas 23%, Combos 18%, Fritas 11%, Sobremesas 6%</canvas>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+              <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);font-family:var(--font-mono)"><span style="width:8px;height:8px;border-radius:2px;background:#00ff87;display:inline-block"></span>Hambúrgueres 42%</span>
+              <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);font-family:var(--font-mono)"><span style="width:8px;height:8px;border-radius:2px;background:#00c9ff;display:inline-block"></span>Bebidas 23%</span>
+              <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);font-family:var(--font-mono)"><span style="width:8px;height:8px;border-radius:2px;background:#b388ff;display:inline-block"></span>Combos 18%</span>
+              <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);font-family:var(--font-mono)"><span style="width:8px;height:8px;border-radius:2px;background:#ffab40;display:inline-block"></span>Fritas 11%</span>
+              <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);font-family:var(--font-mono)"><span style="width:8px;height:8px;border-radius:2px;background:#ff5252;display:inline-block"></span>Outros 6%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI INSIGHTS -->
+        <div class="section-head">
+          <div class="section-title">🤖 Inteligência Artificial — Insights & Previsões</div>
+          <div class="section-line"></div>
+          <div class="section-count">3 alertas</div>
+        </div>
+
+        <div class="insights-row">
+          <div class="insight-card">
+            <div class="insight-tag tag-ai">⚡ Previsão IA</div>
+            <div class="insight-text"><strong>Alta demanda prevista para sexta-feira.</strong> O modelo preditivo detecta padrão histórico de +38% nas vendas de hambúrgueres. Recomenda-se aumentar estoque de pão e carne.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag tag-warn">⚠️ Alerta Operacional</div>
+            <div class="insight-text"><strong>Queijo Mussarela está abaixo do estoque mínimo.</strong> Com base nas vendas previstas para hoje, o produto se esgotará em aproximadamente <strong>2 horas</strong>. Acione o fornecedor.</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-tag tag-ok">💡 Recomendação</div>
+            <div class="insight-text">Crie uma <strong>promoção Combo Weekend</strong> entre 18h–20h. Dados históricos indicam que combos com desconto aumentam ticket médio em <strong>24%</strong> nos fins de semana.</div>
+          </div>
+        </div>
+
+        <!-- BOTTOM ROW -->
+        <div class="bottom-row">
+          <div class="table-card">
+            <div class="table-header">
+              <div class="table-title">📋 Últimos Pedidos</div>
+              <button class="btn-sec" onclick="goPage('pedidos', document.querySelector('[onclick*=pedidos]'))">Ver todos</button>
+            </div>
+            <table>
+              <thead><tr><th>#</th><th>Cliente</th><th>Valor</th><th>Status</th></tr></thead>
+              <tbody id="dash-pedidos-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-card">
+            <div class="table-header">
+              <div class="table-title">🕐 Horários de Pico</div>
+            </div>
+            <div style="padding:18px 22px;">
+              <div style="position:relative;height:180px;">
+                <canvas id="chart-picos" role="img" aria-label="Pedidos por hora do dia">Picos de pedido: 12h=18, 13h=24, 19h=22, 20h=31, 21h=28</canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PEDIDOS ===== -->
+      <div class="page" id="page-pedidos">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">📋 Gerenciamento de Pedidos</div>
+            <button class="btn-primary" onclick="openModal('modal-pedido')">+ Novo Pedido</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Cliente</th><th>Itens</th><th>Canal</th><th>Valor</th><th>Status</th><th>Hora</th><th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="pedidos-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== PRODUÇÃO ===== -->
+      <div class="page" id="page-producao">
+        <div style="margin-bottom:20px">
+          <div class="cards-grid">
+            <div class="metric-card">
+              <div class="metric-label">Em Preparo</div>
+              <div class="metric-value" style="color:var(--warn)">8</div>
+              <div class="metric-delta" style="color:var(--text3)">pedidos na cozinha</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Prontos</div>
+              <div class="metric-value" style="color:var(--accent)">3</div>
+              <div class="metric-delta" style="color:var(--text3)">aguardando retirada</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Entregues Hoje</div>
+              <div class="metric-value" style="color:var(--neon)">36</div>
+              <div class="metric-delta delta-up">▲ +12 vs ontem</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Tempo Médio</div>
+              <div class="metric-value" style="color:var(--purple)">18min</div>
+              <div class="metric-delta delta-up">▲ -4min vs meta</div>
+            </div>
+          </div>
+        </div>
+        <div class="kanban" id="kanban-board"></div>
+      </div>
+
+      <!-- ===== ESTOQUE ===== -->
+      <div class="page" id="page-estoque">
+        <div class="table-header" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:16px;padding:16px 22px">
+          <div class="table-title">📦 Controle de Estoque</div>
+          <button class="btn-primary" onclick="openModal('modal-estoque')">+ Adicionar Produto</button>
+        </div>
+        <div class="estoque-grid" id="estoque-grid"></div>
+      </div>
+
+      <!-- ===== CLIENTES ===== -->
+      <div class="page" id="page-clientes">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">👥 Cadastro de Clientes</div>
+            <button class="btn-primary" onclick="openModal('modal-cliente')">+ Novo Cliente</button>
+          </div>
+          <div id="clientes-list"></div>
+        </div>
+      </div>
+
+      <!-- ===== ENTREGAS ===== -->
+      <div class="page" id="page-entregas">
+        <div class="cards-grid" style="margin-bottom:20px">
+          <div class="metric-card">
+            <div class="metric-label">Em Rota</div>
+            <div class="metric-value" style="color:var(--accent)">7</div>
+            <div class="metric-delta" style="color:var(--text3)">entregadores ativos</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Tempo Médio</div>
+            <div class="metric-value" style="color:var(--neon)">28min</div>
+            <div class="metric-delta delta-up">▲ dentro da meta</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Entregues Hoje</div>
+            <div class="metric-value" style="color:var(--purple)">42</div>
+            <div class="metric-delta delta-up">▲ 97% no prazo</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Avaliação Média</div>
+            <div class="metric-value" style="color:var(--warn)">4,8⭐</div>
+            <div class="metric-delta delta-up">▲ +0.2 esse mês</div>
+          </div>
+        </div>
+        <div id="entregas-list"></div>
+      </div>
+
+      <!-- ===== RELATÓRIOS ===== -->
+      <div class="page" id="page-relatorios">
+        <div class="cards-grid" style="margin-bottom:20px">
+          <div class="metric-card" style="--card-accent:rgba(0,255,135,0.15)">
+            <div class="metric-label">Receita Mensal</div>
+            <div class="metric-value" style="color:var(--neon)">R$ 86.420</div>
+            <div class="metric-delta delta-up">▲ +22% vs mês anterior</div>
+          </div>
+          <div class="metric-card" style="--card-accent:rgba(0,201,255,0.12)">
+            <div class="metric-label">Ticket Médio</div>
+            <div class="metric-value" style="color:var(--accent)">R$ 48,90</div>
+            <div class="metric-delta delta-up">▲ +R$4 vs meta</div>
+          </div>
+          <div class="metric-card" style="--card-accent:rgba(179,136,255,0.12)">
+            <div class="metric-label">Margem Bruta</div>
+            <div class="metric-value" style="color:var(--purple)">62%</div>
+            <div class="metric-delta delta-up">▲ +3% eficiência</div>
+          </div>
+          <div class="metric-card" style="--card-accent:rgba(255,171,64,0.12)">
+            <div class="metric-label">NPS Clientes</div>
+            <div class="metric-value" style="color:var(--warn)">84</div>
+            <div class="metric-delta delta-up">▲ Zona de Excelência</div>
+          </div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-title">Receita Mensal — 2025</div>
+            <div class="chart-sub">// relatório gerencial · comparativo anual</div>
+            <div style="position:relative;height:240px;">
+              <canvas id="chart-mensal" role="img" aria-label="Receita mensal de 2025">Receita mensal 2025 em reais por mês</canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Lucro por Produto</div>
+            <div class="chart-sub">// análise estratégica · margem</div>
+            <div style="position:relative;height:240px;">
+              <canvas id="chart-lucro" role="img" aria-label="Lucro por produto em reais">Lucro por produto: X-Burguer, X-Salada, Combo Bacon, Batata Frita, Milk Shake</canvas>
+            </div>
+          </div>
+        </div>
+        <div class="insight-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;margin-top:16px">
+          <div class="insight-tag tag-ai" style="margin-bottom:12px">🤖 Análise Estratégica · IA</div>
+          <div class="insight-text" style="font-size:14px">
+            <strong>Conhecimento Estratégico Gerado:</strong> Com base nos dados dos últimos 30 dias, o sistema identifica que o <strong>X-Burguer Bacon</strong> possui a maior margem por unidade (R$18,40), mas representa apenas 14% do volume de vendas. Recomenda-se criar campanha de upselling para esse produto. O período de <strong>sexta-feira a domingo, 19h–21h</strong> concentra 42% do faturamento semanal — alocar 2 atendentes extras e manter estoque reforçado nesses períodos pode aumentar o faturamento em até <strong>R$ 3.200/semana</strong>.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+</div><!-- /app -->
+
+<!-- ===== MODAIS ===== -->
+<div class="modal-overlay" id="modal-pedido">
+  <div class="modal">
+    <div class="modal-title">📋 Novo Pedido</div>
+    <div class="form-row">
+      <div class="form-label">Cliente</div>
+      <select class="form-select" id="np-cliente">
+        <option>Carlos Eduardo</option><option>Ana Paula</option><option>Roberto Farias</option>
+        <option>Mariana Costa</option><option>João Silva</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-label">Itens do Pedido</div>
+      <input class="form-input" id="np-itens" placeholder="Ex: 2x X-Burguer, 1x Batata Frita">
+    </div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin:0">
+        <div class="form-label">Canal</div>
+        <select class="form-select" id="np-canal">
+          <option>WhatsApp</option><option>Balcão</option><option>iFood</option><option>Rappi</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin:0">
+        <div class="form-label">Valor (R$)</div>
+        <input class="form-input" id="np-valor" type="number" placeholder="0.00">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-pedido')">Cancelar</button>
+      <button class="btn-primary" onclick="addPedido()">✓ Salvar Pedido</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-estoque">
+  <div class="modal">
+    <div class="modal-title">📦 Atualizar Estoque</div>
+    <div class="form-row">
+      <div class="form-label">Produto</div>
+      <input class="form-input" id="es-prod" placeholder="Nome do produto">
+    </div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin:0">
+        <div class="form-label">Quantidade</div>
+        <input class="form-input" id="es-qty" type="number" placeholder="0">
+      </div>
+      <div class="form-row" style="margin:0">
+        <div class="form-label">Categoria</div>
+        <select class="form-select" id="es-cat">
+          <option>Carnes</option><option>Pães</option><option>Bebidas</option>
+          <option>Vegetais</option><option>Laticínios</option><option>Embalagens</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-estoque')">Cancelar</button>
+      <button class="btn-primary" onclick="addEstoque()">✓ Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-title">👤 Novo Cliente</div>
+    <div class="form-row">
+      <div class="form-label">Nome Completo</div>
+      <input class="form-input" id="cl-nome" placeholder="Nome do cliente">
+    </div>
+    <div class="form-row">
+      <div class="form-label">Telefone</div>
+      <input class="form-input" id="cl-tel" placeholder="(85) 9 0000-0000">
+    </div>
+    <div class="form-row">
+      <div class="form-label">Endereço</div>
+      <input class="form-input" id="cl-end" placeholder="Rua, número, bairro">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn-primary" onclick="addCliente()">✓ Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================
+// MOCK DATA — Simulated Database
+// ============================
+
+const DB = {
+  pedidos: [
+    { id: '#P-0047', cliente: 'Carlos Eduardo', itens: '2x X-Burguer, 1x Batata Frita', canal: 'WhatsApp', valor: 'R$ 52,00', status: 'preparando', hora: '12:34' },
+    { id: '#P-0046', cliente: 'Ana Paula', itens: '1x Combo Bacon, 1x Refri', canal: 'iFood', valor: 'R$ 38,90', status: 'saiu', hora: '12:28' },
+    { id: '#P-0045', cliente: 'Roberto Farias', itens: '3x X-Salada, 2x Suco', canal: 'Balcão', valor: 'R$ 74,50', status: 'entregue', hora: '12:15' },
+    { id: '#P-0044', cliente: 'Mariana Costa', itens: '1x X-Burguer, 1x Batata', canal: 'Rappi', valor: 'R$ 41,00', status: 'recebido', hora: '12:42' },
+    { id: '#P-0043', cliente: 'João Silva', itens: '2x Combo Clássico', canal: 'WhatsApp', valor: 'R$ 68,00', status: 'entregue', hora: '12:05' },
+    { id: '#P-0042', cliente: 'Fernanda Lima', itens: '1x X-Frango, 1x Suco de Laranja', canal: 'Balcão', valor: 'R$ 35,50', status: 'entregue', hora: '11:58' },
+    { id: '#P-0041', cliente: 'Diego Martins', itens: '4x X-Burguer Bacon', canal: 'iFood', valor: 'R$ 116,00', status: 'entregue', hora: '11:42' },
+  ],
+
+  estoque: [
+    { produto: 'Carne Bovina 150g', categoria: 'Carnes', qty: 12, max: 100, unit: 'kg' },
+    { produto: 'Queijo Mussarela', categoria: 'Laticínios', qty: 5, max: 30, unit: 'kg' },
+    { produto: 'Pão Brioche', categoria: 'Pães', qty: 47, max: 200, unit: 'un' },
+    { produto: 'Alface Americana', categoria: 'Vegetais', qty: 8, max: 50, unit: 'maços' },
+    { produto: 'Coca-Cola 350ml', categoria: 'Bebidas', qty: 84, max: 200, unit: 'latas' },
+    { produto: 'Batata Congelada', categoria: 'Congelados', qty: 35, max: 80, unit: 'kg' },
+    { produto: 'Molho Especial', categoria: 'Condimentos', qty: 6, max: 40, unit: 'lt' },
+    { produto: 'Bacon Defumado', categoria: 'Carnes', qty: 18, max: 50, unit: 'kg' },
+    { produto: 'Embalagem Kraft', categoria: 'Embalagens', qty: 210, max: 500, unit: 'un' },
+  ],
+
+  clientes: [
+    { nome: 'Carlos Eduardo Silva', tel: '(85) 9 8821-1234', end: 'Av. Bezerra de Menezes, 540 — Aldeota', pedidos: 28, total: 'R$ 1.456,00', cor: '#6c63ff' },
+    { nome: 'Ana Paula Rodrigues', tel: '(85) 9 9123-5678', end: 'Rua das Flores, 82 — Meireles', pedidos: 19, total: 'R$ 874,50', cor: '#f06292' },
+    { nome: 'Roberto Farias', tel: '(85) 9 8765-4321', end: 'Av. Dom Luís, 200 — Papicu', pedidos: 34, total: 'R$ 2.088,00', cor: '#00acc1' },
+    { nome: 'Mariana Costa', tel: '(85) 9 7788-9900', end: 'Rua Coronel Nunes, 14 — Fátima', pedidos: 11, total: 'R$ 530,00', cor: '#ef6c00' },
+    { nome: 'João Victor Silva', tel: '(85) 9 9900-1122', end: 'Rua São João, 95 — Centro', pedidos: 45, total: 'R$ 2.790,00', cor: '#43a047' },
+    { nome: 'Fernanda Lima', tel: '(85) 9 8844-3366', end: 'Av. Santos Dumont, 1500 — Cocó', pedidos: 22, total: 'R$ 1.122,00', cor: '#ab47bc' },
+  ],
+
+  kanban: {
+    preparo: [
+      { id: '#K-047', titulo: '2x X-Burguer, 1x Batata', cliente: 'Carlos E.', tempo: '4min' },
+      { id: '#K-046', titulo: '1x Combo Bacon, 1x Refri', cliente: 'Ana P.', tempo: '7min' },
+      { id: '#K-044', titulo: '1x X-Burguer, 1x Batata', cliente: 'Mariana C.', tempo: '2min' },
+      { id: '#K-040', titulo: '3x X-Frango', cliente: 'Carlos F.', tempo: '9min' },
+    ],
+    pronto: [
+      { id: '#K-043', titulo: '2x Combo Clássico', cliente: 'João S.', tempo: '12min' },
+      { id: '#K-039', titulo: '1x X-Salada, 2x Suco', cliente: 'Lucia A.', tempo: '14min' },
+      { id: '#K-038', titulo: '4x Batata Frita', cliente: 'Empresa XYZ', tempo: '11min' },
+    ],
+    entregue: [
+      { id: '#K-042', titulo: '1x X-Frango, 1x Suco', cliente: 'Fernanda L.', tempo: '23min' },
+      { id: '#K-041', titulo: '4x X-Burguer Bacon', cliente: 'Diego M.', tempo: '31min' },
+      { id: '#K-037', titulo: '2x Combo Clássico', cliente: 'Pedro A.', tempo: '27min' },
+      { id: '#K-036', titulo: '1x X-Burguer', cliente: 'Sofia R.', tempo: '19min' },
+    ]
+  },
+
+  entregas: [
+    { id: '#E-047', cliente: 'Carlos Eduardo', end: 'Av. Bezerra de Menezes, 540', entregador: 'Marcos V.', cor: '#43a047', ini: 'MV', prog: 65, eta: '12:52', status: 'saiu' },
+    { id: '#E-046', cliente: 'Ana Paula', end: 'Rua das Flores, 82 — Meireles', entregador: 'Diego A.', cor: '#6c63ff', ini: 'DA', prog: 35, eta: '13:05', status: 'saiu' },
+    { id: '#E-044', cliente: 'Mariana Costa', end: 'Rua Coronel Nunes, 14 — Fátima', entregador: 'Rafael C.', cor: '#ef6c00', ini: 'RC', prog: 10, eta: '13:18', status: 'saiu' },
+    { id: '#E-039', cliente: 'João Silva', end: 'Rua São João, 95 — Centro', entregador: 'Lucas P.', cor: '#00acc1', ini: 'LP', prog: 88, eta: '12:46', status: 'saiu' },
+  ]
+};
+
+// ============================
+// APP STATE
+// ============================
+let currentPage = 'dashboard';
+
+// ============================
+// LOGIN
+// ============================
+function doLogin() {
+  const user = document.getElementById('login-user').value;
+  const pass = document.getElementById('login-pass').value;
+  if (user === 'admin' && pass === 'admin123') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    initCharts();
+    renderAll();
+  } else {
+    showToast('❌ Usuário ou senha incorretos');
+  }
+}
+
+document.getElementById('login-pass').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ============================
+// NAVIGATION
+// ============================
+const PAGE_TITLES = {
+  dashboard: 'Dashboard Gerencial',
+  pedidos: 'Gerenciamento de Pedidos',
+  producao: 'Painel de Produção — Kanban',
+  estoque: 'Controle de Estoque',
+  clientes: 'CRM — Cadastro de Clientes',
+  entregas: 'Rastreamento de Entregas',
+  relatorios: 'Relatórios & Análise Estratégica',
+};
+
+function goPage(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(page)) n.classList.add('active');
+    });
+  }
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+  currentPage = page;
+  if (page === 'relatorios') initReportsCharts();
+}
+
+// ============================
+// RENDER FUNCTIONS
+// ============================
+function renderAll() {
+  renderDashPedidos();
+  renderPedidos();
+  renderEstoque();
+  renderKanban();
+  renderClientes();
+  renderEntregas();
+}
+
+function renderDashPedidos() {
+  const tbody = document.getElementById('dash-pedidos-tbody');
+  tbody.innerHTML = DB.pedidos.slice(0, 5).map(p => `
+    <tr>
+      <td class="td-mono">${p.id}</td>
+      <td class="td-main">${p.cliente}</td>
+      <td class="td-mono" style="color:var(--neon)">${p.valor}</td>
+      <td><span class="badge badge-${p.status}">${labelStatus(p.status)}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderPedidos() {
+  const tbody = document.getElementById('pedidos-tbody');
+  tbody.innerHTML = DB.pedidos.map(p => `
+    <tr>
+      <td class="td-mono">${p.id}</td>
+      <td class="td-main">${p.cliente}</td>
+      <td style="color:var(--text2);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.itens}</td>
+      <td><span style="font-size:11px;font-family:var(--font-mono);color:var(--text3);background:var(--bg3);padding:2px 8px;border-radius:6px">${p.canal}</span></td>
+      <td class="td-mono" style="color:var(--neon)">${p.valor}</td>
+      <td><span class="badge badge-${p.status}">${labelStatus(p.status)}</span></td>
+      <td class="td-mono" style="color:var(--text3)">${p.hora}</td>
+      <td>
+        <select style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text2);font-size:11.5px;font-family:var(--font-mono);cursor:pointer;outline:none" onchange="updateStatus('${p.id}', this.value)">
+          <option value="recebido" ${p.status==='recebido'?'selected':''}>Recebido</option>
+          <option value="preparando" ${p.status==='preparando'?'selected':''}>Preparando</option>
+          <option value="saiu" ${p.status==='saiu'?'selected':''}>Saiu</option>
+          <option value="entregue" ${p.status==='entregue'?'selected':''}>Entregue</option>
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function labelStatus(s) {
+  const m = { recebido:'● Recebido', preparando:'◉ Preparando', saiu:'▶ Saiu p/ Entrega', entregue:'✓ Entregue' };
+  return m[s] || s;
+}
+
+function renderEstoque() {
+  const grid = document.getElementById('estoque-grid');
+  grid.innerHTML = DB.estoque.map(item => {
+    const pct = Math.round((item.qty / item.max) * 100);
+    const nivel = pct < 20 ? 'baixo' : pct < 50 ? 'medio' : 'ok';
+    const barClass = pct < 20 ? 'bar-baixo' : pct < 50 ? 'bar-medio' : 'bar-ok';
+    return `
+      <div class="estoque-card ${nivel === 'baixo' ? 'danger' : ''}">
+        <div class="estoque-product">${item.produto}</div>
+        <div class="estoque-cat">${item.categoria}</div>
+        <div class="stock-bar-wrap">
+          <div class="stock-bar ${barClass}" style="width:${pct}%"></div>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between">
+          <div><span class="estoque-qty">${item.qty}</span><span class="estoque-unit">${item.unit}</span></div>
+          <span class="badge badge-${nivel}">${nivel === 'baixo' ? '⚠ Crítico' : nivel === 'medio' ? '~ Médio' : '✓ OK'}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderKanban() {
+  const cols = [
+    { key: 'preparo', label: 'Em Preparo 🔥', color: 'var(--warn)' },
+    { key: 'pronto', label: 'Pronto ✅', color: 'var(--accent)' },
+    { key: 'entregue', label: 'Entregue 🎯', color: 'var(--neon)' },
+  ];
+  document.getElementById('kanban-board').innerHTML = cols.map(col => `
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="border-bottom:2px solid ${col.color};color:${col.color}">
+        ${col.label}
+        <span style="margin-left:auto;background:var(--bg2);border-radius:20px;padding:2px 10px;font-size:11px;font-family:var(--font-mono);color:var(--text3)">${DB.kanban[col.key].length}</span>
+      </div>
+      <div class="kanban-col-body">
+        ${DB.kanban[col.key].map(c => `
+          <div class="kanban-card">
+            <div class="kanban-card-id">${c.id}</div>
+            <div class="kanban-card-title">${c.titulo}</div>
+            <div class="kanban-card-meta">
+              <span>👤 ${c.cliente}</span>
+              <span>⏱ ${c.tempo}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderClientes() {
+  const list = document.getElementById('clientes-list');
+  list.innerHTML = DB.clientes.map(c => {
+    const ini = c.nome.split(' ').slice(0,2).map(n=>n[0]).join('');
+    return `
+      <div class="client-row">
+        <div class="client-avatar" style="background:${c.cor}">${ini}</div>
+        <div class="client-info">
+          <div class="client-name">${c.nome}</div>
+          <div class="client-meta">${c.tel} · ${c.end}</div>
+        </div>
+        <div class="client-stat">
+          <div class="client-value">${c.total}</div>
+          <div class="client-orders">${c.pedidos} pedidos</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderEntregas() {
+  const list = document.getElementById('entregas-list');
+  list.innerHTML = DB.entregas.map(e => `
+    <div class="delivery-card">
+      <div>
+        <div class="delivery-id">${e.id}</div>
+        <div class="delivery-client">${e.cliente}</div>
+        <div class="delivery-addr">📍 ${e.end}</div>
+        <div class="delivery-progress-label">
+          <span>Em rota</span>
+          <span>ETA: ${e.eta} · ${e.prog}%</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" style="width:${e.prog}%"></div>
+        </div>
+      </div>
+      <div class="delivery-avatar-wrap">
+        <div class="delivery-avatar" style="background:${e.cor}">${e.ini}</div>
+        <div class="delivery-name">${e.entregador}</div>
+        <span class="badge badge-saiu" style="font-size:10px;margin-top:4px">Em rota</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================
+// ACTIONS
+// ============================
+function updateStatus(id, status) {
+  const p = DB.pedidos.find(x => x.id === id);
+  if (p) {
+    p.status = status;
+    renderDashPedidos();
+    showToast(`✓ Pedido ${id} atualizado → ${labelStatus(status)}`);
+  }
+}
+
+function addPedido() {
+  const cliente = document.getElementById('np-cliente').value;
+  const itens = document.getElementById('np-itens').value || '1x X-Burguer';
+  const canal = document.getElementById('np-canal').value;
+  const valor = document.getElementById('np-valor').value;
+  const num = DB.pedidos.length + 1;
+  const id = '#P-00' + (47 + num);
+  DB.pedidos.unshift({
+    id, cliente, itens, canal,
+    valor: valor ? `R$ ${parseFloat(valor).toFixed(2)}` : 'R$ 0,00',
+    status: 'recebido',
+    hora: new Date().toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})
+  });
+  document.getElementById('badge-pedidos').textContent = DB.pedidos.filter(p=>p.status==='recebido').length;
+  renderPedidos();
+  renderDashPedidos();
+  closeModal('modal-pedido');
+  showToast('✓ Pedido ' + id + ' cadastrado!');
+}
+
+function addEstoque() {
+  const prod = document.getElementById('es-prod').value;
+  const qty = parseInt(document.getElementById('es-qty').value) || 0;
+  const cat = document.getElementById('es-cat').value;
+  if (!prod) { showToast('⚠ Informe o produto'); return; }
+  DB.estoque.push({ produto: prod, categoria: cat, qty, max: qty * 2 || 100, unit: 'un' });
+  renderEstoque();
+  closeModal('modal-estoque');
+  showToast('✓ Produto adicionado ao estoque!');
+}
+
+function addCliente() {
+  const nome = document.getElementById('cl-nome').value;
+  const tel = document.getElementById('cl-tel').value;
+  const end = document.getElementById('cl-end').value;
+  if (!nome) { showToast('⚠ Informe o nome'); return; }
+  const colors = ['#6c63ff','#f06292','#00acc1','#ef6c00','#43a047','#ab47bc'];
+  DB.clientes.push({ nome, tel, end, pedidos: 0, total: 'R$ 0,00', cor: colors[DB.clientes.length % colors.length] });
+  renderClientes();
+  closeModal('modal-cliente');
+  showToast('✓ Cliente cadastrado com sucesso!');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ============================
+// TOAST
+// ============================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// ============================
+// CHARTS
+// ============================
+function initCharts() {
+  // Vendas 7 dias
+  new Chart(document.getElementById('chart-vendas'), {
+    type: 'bar',
+    data: {
+      labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+      datasets: [{
+        label: 'Faturamento (R$)',
+        data: [2800, 3200, 2900, 3800, 4100, 5200, 4280],
+        backgroundColor: ctx => {
+          const i = ctx.dataIndex;
+          return i === 6 ? '#00ff87' : 'rgba(0,255,135,0.25)';
+        },
+        borderColor: '#00ff87',
+        borderWidth: 1.5,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#556070', font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } },
+        y: {
+          ticks: {
+            color: '#556070',
+            font: { family: 'JetBrains Mono', size: 11 },
+            callback: v => 'R$ ' + (v/1000).toFixed(1) + 'k'
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+
+  // Mix produtos (donut)
+  new Chart(document.getElementById('chart-produtos'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Hambúrgueres', 'Bebidas', 'Combos', 'Fritas', 'Outros'],
+      datasets: [{
+        data: [42, 23, 18, 11, 6],
+        backgroundColor: ['#00ff87', '#00c9ff', '#b388ff', '#ffab40', '#ff5252'],
+        borderColor: '#111318',
+        borderWidth: 3,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Picos por hora
+  new Chart(document.getElementById('chart-picos'), {
+    type: 'line',
+    data: {
+      labels: ['10h','11h','12h','13h','14h','15h','16h','17h','18h','19h','20h','21h'],
+      datasets: [{
+        label: 'Pedidos',
+        data: [5, 8, 18, 24, 14, 9, 7, 10, 15, 22, 31, 28],
+        borderColor: '#00c9ff',
+        backgroundColor: 'rgba(0,201,255,0.08)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#00c9ff',
+        pointRadius: 3,
+        pointHoverRadius: 5,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#556070', font: { family: 'JetBrains Mono', size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: '#556070', font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+}
+
+function initReportsCharts() {
+  const m1 = document.getElementById('chart-mensal');
+  const m2 = document.getElementById('chart-lucro');
+  if (m1._rendered) return;
+  m1._rendered = true;
+
+  new Chart(m1, {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
+      datasets: [{
+        label: 'Receita',
+        data: [58000, 62000, 70000, 65000, 72000, 78000, 75000, 80000, 82000, 86420, null, null],
+        backgroundColor: 'rgba(0,255,135,0.3)',
+        borderColor: '#00ff87',
+        borderWidth: 1.5,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#556070', font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } },
+        y: {
+          ticks: { color: '#556070', font: { family: 'JetBrains Mono', size: 11 }, callback: v => 'R$' + (v/1000).toFixed(0) + 'k' },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+
+  new Chart(m2, {
+    type: 'bar',
+    indexAxis: 'y',
+    data: {
+      labels: ['X-Burguer Bacon', 'Combo Premium', 'X-Salada', 'Combo Clássico', 'X-Burguer', 'Batata Frita', 'Milk Shake'],
+      datasets: [{
+        label: 'Lucro (R$)',
+        data: [18.40, 15.80, 12.60, 11.20, 9.80, 6.40, 8.90],
+        backgroundColor: ['#00ff87','#00e676','#00c853','rgba(0,201,255,0.6)','rgba(0,201,255,0.4)','rgba(179,136,255,0.5)','rgba(255,171,64,0.5)'],
+        borderRadius: 5,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          ticks: { color: '#556070', font: { family: 'JetBrains Mono', size: 11 }, callback: v => 'R$' + v.toFixed(0) },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        },
+        y: { ticks: { color: '#8892a4', font: { size: 12 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// Boot
+renderAll();
+</script>
+</body>
+</html>
